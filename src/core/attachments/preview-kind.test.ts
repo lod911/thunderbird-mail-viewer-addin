@@ -40,6 +40,22 @@ describe('Art der Vorschau', () => {
     expect(previewKind(name, type)).toBeNull()
   })
 
+  it.each([
+    ['winmail.dat', 'application/ms-tnef'],
+    ['WINMAIL.DAT', 'application/octet-stream'],
+    ['ATT00001.dat', 'application/ms-tnef'],
+    ['ohne-endung', 'application/vnd.ms-tnef'],
+    ['ohne-endung', 'Application/MS-TNEF; name="winmail.dat"'],
+  ])('%s (%s) ist ein winmail.dat', (name, type) => {
+    expect(previewKind(name, type)).toBe('tnef')
+  })
+
+  it('hält nicht jede Datei mit der Endung .dat für ein winmail.dat', () => {
+    expect(previewKind('daten.dat', 'application/octet-stream')).toBeNull()
+    expect(previewKind('mein-winmail.dat', '')).toBeNull()
+    expect(previewKind('setup.exe', 'application/ms-tnef')).toBeNull()
+  })
+
   it('richtet sich nach der Endung, nicht nach dem behaupteten Typ', () => {
     expect(previewKind('seite.html', 'text/plain')).toBeNull()
     expect(previewKind('setup.exe', 'image/png')).toBeNull()

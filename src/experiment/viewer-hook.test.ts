@@ -36,6 +36,15 @@ describe('Was das Experiment abfängt', () => {
     ['ohne-endung', 'application/octet-stream'],
     ['ohne-endung', ''],
     ['Weitergeleitete Mail', 'message/rfc822'],
+    ['winmail.dat', 'application/ms-tnef'],
+    ['Winmail.DAT', ''],
+    ['ATT00001.dat', 'application/ms-tnef'],
+    ['ATT00001.dat', 'application/vnd.ms-tnef; name="x"'],
+    ['daten.dat', 'application/octet-stream'],
+    ['mein-winmail.dat', ''],
+    ['setup.exe', 'application/ms-tnef'],
+    ['ohne-endung', 'application/ms-tnef'],
+    ['ohne-endung', 'application/vnd.ms-tnef'],
   ])('%s (%s) wie die Vorschau', (name, type) => {
     expect(isViewable(name, type)).toBe(previewKind(name, type) !== null)
   })

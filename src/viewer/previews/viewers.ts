@@ -20,6 +20,7 @@ const LOADERS: Partial<Record<PreviewKind, () => Promise<{ default: Viewer }>>> 
   zip: () => import('./ZipPreview'),
   calendar: () => import('./CardPreview'),
   contact: () => import('./CardPreview'),
+  tnef: () => import('./TnefPreview'),
 }
 
 const loaded = new Map<PreviewKind, Promise<Viewer | null>>()

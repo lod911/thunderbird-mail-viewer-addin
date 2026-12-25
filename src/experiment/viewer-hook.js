@@ -28,8 +28,14 @@
   /** Kann der Viewer eine Datei mit diesem Namen und Inhaltstyp zeigen? */
   function isViewable(name, type) {
     const extension = /\.([a-z\d-]{1,12})$/i.exec(String(name))?.[1]?.toLowerCase()
+    const plainType = String(type).split(';')[0].trim().toLowerCase()
+    // `winmail.dat` von Outlook: erkannt am Namen oder am Typ, nicht an der Endung
+    if (String(name).trim().toLowerCase() === 'winmail.dat') return true
+    if ((!extension || extension === 'dat') && /^application\/(vnd\.)?ms-tnef$/.test(plainType)) {
+      return true
+    }
     if (extension) return VIEWABLE_EXTENSIONS.has(extension)
-    return VIEWABLE_TYPE.test(String(type).split(';')[0].trim().toLowerCase())
+    return VIEWABLE_TYPE.test(plainType)
   }
   // </viewable>
 
