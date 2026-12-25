@@ -22,6 +22,25 @@
     "type": "module"
   },
   "permissions": ["messagesRead"],
+  "experiment_apis": {
+    "viewerHook": {
+      "schema": "experiment/viewer-hook.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "script": "experiment/viewer-hook.js",
+        "events": ["startup"],
+        "paths": [["viewerHook"]]
+      }
+    },
+    "attachmentViewer": {
+      "schema": "experiment/attachment-viewer.json",
+      "parent": {
+        "scopes": ["addon_parent"],
+        "script": "experiment/attachment-viewer.js",
+        "paths": [["attachmentViewer"]]
+      }
+    }
+  },
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' data: blob:; connect-src 'self'"
   }

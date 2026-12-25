@@ -1,0 +1,15 @@
+[
+  {
+    "namespace": "viewerHook",
+    "description": "Fängt den Klick auf einen Anhang der gezeigten Mail ab und zeigt das Overlay",
+    "functions": [
+      {
+        "name": "close",
+        "type": "function",
+        "async": true,
+        "description": "Schliesst das Overlay, in dem die aufrufende Seite steht.",
+        "parameters": []
+      }
+    ]
+  }
+]

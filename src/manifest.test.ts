@@ -53,6 +53,30 @@ describe('manifest.json', () => {
     expect(manifest.host_permissions).toBeUndefined()
   })
 
+  it('bringt das Experiment mit, das den Klick auf einen Anhang abfängt', () => {
+    expect((manifest.experiment_apis as Record<string, unknown>).viewerHook).toEqual({
+      schema: 'experiment/viewer-hook.json',
+      parent: {
+        scopes: ['addon_parent'],
+        script: 'experiment/viewer-hook.js',
+        // Hängt sich mit dem Add-in an die Anzeige der Mail, ohne Hintergrundskript
+        events: ['startup'],
+        paths: [['viewerHook']],
+      },
+    })
+  })
+
+  it('bringt das Experiment mit, das Anhänge öffnet, speichert und druckt', () => {
+    expect((manifest.experiment_apis as Record<string, unknown>).attachmentViewer).toEqual({
+      schema: 'experiment/attachment-viewer.json',
+      parent: {
+        scopes: ['addon_parent'],
+        script: 'experiment/attachment-viewer.js',
+        paths: [['attachmentViewer']],
+      },
+    })
+  })
+
   it('lädt in Add-in-Seiten keine Bilder oder Skripte von aussen (offline)', () => {
     const csp = (manifest.content_security_policy as { extension_pages: string }).extension_pages
     expect(csp).toContain("script-src 'self'")

@@ -42,9 +42,46 @@ function copyStaticAddonFiles(): Plugin {
   }
 }
 
+const PDFJS = fileURLToPath(new URL('./node_modules/pdfjs-dist/', import.meta.url))
+/**
+ * Was pdf.js bei Bedarf nachlädt: Zeichentabellen für asiatische Schriften, die zwei Symbolschriften
+ * (alle anderen kommen vom System) und die Entpacker für JBIG2 und JPEG 2000, ohne WebAssembly.
+ */
+const PDFJS_FILES =
+  /^(LICENSE|cmaps\/.*|standard_fonts\/(FoxitSymbol\.pfb|FoxitDingbats\.pfb|LICENSE_FOXIT)|wasm\/(\w+_nowasm_fallback\.js|LICENSE_\w*(JBIG2|OPENJPEG)))$/
+
+function pdfjsFiles(): Plugin {
+  return {
+    name: 'pdfjs-files',
+    generateBundle() {
+      for (const entry of readdirSync(PDFJS, { withFileTypes: true, recursive: true })) {
+        const path = join(entry.parentPath, entry.name)
+        const name = relative(PDFJS, path).replaceAll('\\', '/')
+        if (!entry.isFile() || !PDFJS_FILES.test(name)) continue
+        this.emitFile({ type: 'asset', fileName: `pdfjs/${name}`, source: readFileSync(path) })
+      }
+    },
+    // In den Browser-Tests dieselben Adressen wie im Add-in
+    configureServer({ middlewares }) {
+      // Unverändert wie im Paket: Vite bräuchte darin seinen Client, den es im Worker nicht gibt
+      middlewares.use((request, response, next) => {
+        if (request.url !== '/node_modules/pdfjs-dist/build/pdf.worker.min.mjs') return next()
+        response.setHeader('Content-Type', 'text/javascript')
+        response.end(readFileSync(join(PDFJS, 'build/pdf.worker.min.mjs')))
+      })
+      middlewares.use('/pdfjs', (request, response, next) => {
+        const name = (request.url ?? '').slice(1).replace(/\?.*$/, '')
+        if (!PDFJS_FILES.test(name) || name.includes('..')) return next()
+        if (name.endsWith('.js')) response.setHeader('Content-Type', 'text/javascript')
+        response.end(readFileSync(join(PDFJS, name)))
+      })
+    },
+  }
+}
+
 export default defineConfig({
   root: 'src',
-  plugins: [preact(), copyStaticAddonFiles()],
+  plugins: [preact(), copyStaticAddonFiles(), pdfjsFiles()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,
@@ -58,7 +95,11 @@ export default defineConfig({
       output: {
         entryFileNames: '[name].js',
         chunkFileNames: 'chunks/[name]-[hash].js',
-        assetFileNames: 'assets/[name]-[hash][extname]',
+        // Der Worker von pdf.js heisst .mjs; nur .js gilt überall sicher als JavaScript
+        assetFileNames: ({ names }) =>
+          names.some((name) => name.endsWith('.mjs'))
+            ? 'assets/[name]-[hash].js'
+            : 'assets/[name]-[hash][extname]',
       },
     },
   },
@@ -89,9 +130,13 @@ export default defineConfig({
       },
       {
         extends: true,
+        // Sonst entdeckt Vite pdf.js erst mitten im Lauf und lädt die Testseite neu
+        optimizeDeps: { include: ['pdfjs-dist'] },
         test: {
           name: 'browser',
           include: ['{src,tests}/**/*.browser.test.{ts,tsx}'],
+          // Alle Dateien teilen sich die echte Zwischenablage; gleichzeitig stören sie sich
+          fileParallelism: false,
           browser: {
             enabled: true,
             provider: playwright(),
