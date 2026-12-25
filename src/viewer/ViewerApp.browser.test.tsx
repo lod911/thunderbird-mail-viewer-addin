@@ -209,7 +209,7 @@ describe('Schliessen', () => {
     expect(services.close).toHaveBeenCalledOnce()
   })
 
-  it('überhört den zweiten Klick eines Doppelklicks auf den Anhang', async () => {
+  it('überhört einen Klick gleich nach dem Doppelklick auf den Anhang', async () => {
     const { services } = await openWithFiles([note()])
 
     find('.backdrop').click()

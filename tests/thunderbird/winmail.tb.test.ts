@@ -84,7 +84,7 @@ beforeEach(async () => {
 
 async function show(subject: string, name: string): Promise<void> {
   await client.showMail(subject)
-  await client.clickAttachment('pane', name)
+  await client.openAttachment('pane', name)
   await client.waitForOverlay('pane')
 }
 
@@ -129,7 +129,7 @@ const head = (name: string) =>
   })
 
 describe('winmail.dat', () => {
-  it('öffnet beim Klick das Overlay und zeigt die Nachricht, wie der Absender sie gestaltet hat', async () => {
+  it('öffnet beim Doppelklick das Overlay und zeigt die Nachricht, wie der Absender sie gestaltet hat', async () => {
     await show('Aus Outlook', 'winmail.dat')
 
     const shown = await message()

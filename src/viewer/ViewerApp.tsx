@@ -18,8 +18,8 @@ export interface ViewerAppProps {
 }
 
 /**
- * Ein Doppelklick auf den Anhang öffnet das Overlay mit dem ersten Klick; der zweite landet
- * schon darauf. So lange gilt ein Klick neben das Fenster darum nicht als «schliessen».
+ * Der Doppelklick auf den Anhang öffnet das Overlay. Wer dabei ein drittes Mal klickt, trifft
+ * schon das Overlay. So lange gilt ein Klick neben das Fenster darum nicht als «schliessen».
  */
 const DOUBLE_CLICK_MS = 500
 /** So lange steht eine Meldung */

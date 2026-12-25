@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.2.0",
+    "date": "2026-12-26",
+    "changes": [
+      "Neu öffnet erst der Doppelklick auf einen Anhang das Overlay (oder Enter auf dem gewählten Anhang). Der einfache Klick wählt wie in Thunderbird nur aus. Thunderbirds eigene Anzeige und das Programm des Systems bleiben im Rechtsklick-Menü unter «Öffnen».",
+      "Behoben (Windows): In einem grossen Fenster kamen Klicks auf den Kopf des Overlays nicht an, weil darunter Thunderbirds Titelleiste liegt. Das Fenster liess sich deshalb nicht verschieben, und «Öffnen» und das Kreuz taten nichts."
+    ]
+  },
+  {
     "version": "0.1.0",
     "date": "2026-12-25",
     "changes": [

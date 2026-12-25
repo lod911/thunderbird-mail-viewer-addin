@@ -1,7 +1,7 @@
 [
   {
     "namespace": "viewerHook",
-    "description": "Fängt den Klick auf einen Anhang der gezeigten Mail ab und zeigt das Overlay",
+    "description": "Fängt den Doppelklick auf einen Anhang der gezeigten Mail ab und zeigt das Overlay",
     "functions": [
       {
         "name": "close",

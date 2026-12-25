@@ -1,6 +1,6 @@
 # Linus-Mail-Viewer
 
-Ein Add-in für Thunderbird, das Anhänge einer Mail mit einem Klick in einem Overlay zeigt, ohne ein anderes Programm zu öffnen: PDF, Bilder, Text, Tabellen (CSV), Kontakte, Termine, Mails (`.eml`), ZIP und den Inhalt von `winmail.dat`.
+Ein Add-in für Thunderbird, das Anhänge einer Mail mit einem Doppelklick in einem Overlay zeigt, ohne ein anderes Programm zu öffnen: PDF, Bilder, Text, Tabellen (CSV), Kontakte, Termine, Mails (`.eml`), ZIP und den Inhalt von `winmail.dat`.
 
 Linus-Mail-Viewer ist ein Schwester-Add-in von [Linus-Mail](https://github.com/lod911/thunderbird-mail-addin) und [Linus-Kalender](https://github.com/lod911/thunderbird-calendar-addin). Die Vorschau stammt aus Linus-Mail, der Leser für `winmail.dat` aus Linus-Kalender.
 
@@ -39,11 +39,12 @@ Thunderbird zeigt bei der Installation, was das Add-in darf. Jedes Recht hat ein
 | Recht | Wozu |
 |---|---|
 | `messagesRead` | Die Anhänge der gezeigten Mail lesen, um sie anzuzeigen. |
-| Vollzugriff (Experiment-Code) | Den Klick auf einen Anhang abfangen und das Overlay über das Fenster legen; eine Kopie speichern, im Standardprogramm öffnen und drucken. Die Schnittstelle für Add-ins kann das nicht. Thunderbird meldet deshalb «Vollzugriff auf Thunderbird und Ihren Computer». |
+| Vollzugriff (Experiment-Code) | Den Doppelklick auf einen Anhang abfangen und das Overlay über das Fenster legen; eine Kopie speichern, im Standardprogramm öffnen und drucken. Die Schnittstelle für Add-ins kann das nicht. Thunderbird meldet deshalb «Vollzugriff auf Thunderbird und Ihren Computer». |
 
 ## Bedienung
 
-- **Klick** auf einen Anhang in der Leiste unter der Mail öffnet ihn im Overlay. **Ctrl+Klick** und **Umschalt+Klick** wählen wie bisher nur aus.
+- **Doppelklick** auf einen Anhang in der Leiste unter der Mail öffnet ihn im Overlay, ebenso **Enter** auf dem gewählten Anhang. Der einfache Klick wählt wie bisher nur aus.
+- Thunderbirds eigene Anzeige oder das Programm des Systems: Rechtsklick, dann «Öffnen».
 - **Rechtsklick** zeigt Thunderbirds Menü wie bisher, dazu «Mit Linus-Mail-Viewer anzeigen».
 - **Esc**, das Kreuz oder ein Klick neben das Fenster schliessen. Das Fenster lässt sich am Kopf verschieben.
 - Hat die Mail mehrere Anhänge, stehen sie links in einer Liste; die Pfeiltasten wechseln.

@@ -48,7 +48,7 @@ beforeEach(async () => {
 /** Öffnet den Anhang im Overlay des Mail-Tabs */
 async function show(name: string): Promise<void> {
   await client.showMail('Unterlagen')
-  await client.clickAttachment('pane', name)
+  await client.openAttachment('pane', name)
   await client.waitForOverlay('pane')
 }
 

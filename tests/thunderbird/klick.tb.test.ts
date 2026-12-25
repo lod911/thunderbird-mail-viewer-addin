@@ -52,10 +52,19 @@ beforeEach(async () => {
 })
 
 describe('Klick in der Anhangliste', () => {
-  it('zeigt einen Anhang, den der Viewer kennt, im Overlay über dem Fenster', async () => {
+  it('wählt beim einfachen Klick nur aus, wie Thunderbird es tut', async () => {
     await client.showMail('Gemischt')
 
     await client.clickAttachment('pane', 'Notiz.txt')
+
+    expect(await client.overlayCount()).toBe(0)
+    expect(await client.opened()).toEqual([])
+  })
+
+  it('zeigt beim Doppelklick einen Anhang, den der Viewer kennt, im Overlay über dem Fenster', async () => {
+    await client.showMail('Gemischt')
+
+    await client.openAttachment('pane', 'Notiz.txt')
 
     const shown = await client.waitForOverlay('pane')
     expect(shown.url).toMatch(/^moz-extension:\/\/[^/]+\/viewer\/viewer\.html\?message=\d+&part=/)
@@ -64,7 +73,7 @@ describe('Klick in der Anhangliste', () => {
     expect(await client.opened()).toEqual([])
   })
 
-  it('öffnet beim Doppelklick nichts doppelt und kein «Öffnen mit»', async () => {
+  it('öffnet beim Doppelklick genau ein Overlay und kein «Öffnen mit»', async () => {
     await client.showMail('Gemischt')
 
     await client.clickAttachment('pane', 'Foto.png', 2)
@@ -108,12 +117,22 @@ describe('Klick in der Anhangliste', () => {
 })
 
 describe('Klick auf den Namen in der Anhangleiste (ein einziger Anhang)', () => {
-  it('zeigt den Anhang im Overlay', async () => {
+  it('tut beim einfachen Klick nichts, wenn der Viewer den Anhang kennt', async () => {
     await client.showMail('Ein Bild')
 
     await client.clickAttachmentName('pane')
 
+    expect(await client.overlayCount()).toBe(0)
+    expect(await client.opened()).toEqual([])
+  })
+
+  it('zeigt den Anhang beim Doppelklick im Overlay', async () => {
+    await client.showMail('Ein Bild')
+
+    await client.clickAttachmentName('pane', 2)
+
     await client.waitForOverlay('pane')
+    expect(await client.overlayCount()).toBe(1)
     expect(await client.opened()).toEqual([])
   })
 
@@ -157,7 +176,7 @@ describe.each<[string, Exclude<MailPlace, 'pane'>]>([
     await client.showMail('Gemischt')
     await client.openShownMailIn(place)
 
-    await client.clickAttachment(place, 'Foto.png')
+    await client.openAttachment(place, 'Foto.png')
 
     const shown = await client.waitForOverlay(place)
     expect(shown.coversWindow).toBe(true)
@@ -168,7 +187,7 @@ describe.each<[string, Exclude<MailPlace, 'pane'>]>([
 describe('Das Overlay', () => {
   it('holt den Anhang über messages.getAttachmentFile und nennt Name und Grösse', async () => {
     await client.showMail('Gemischt')
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
 
     const title = await client.waitForPageText('pane', '[data-role="file-name"]')
@@ -176,9 +195,17 @@ describe('Das Overlay', () => {
     expect(await client.waitForPageText('pane', '[data-role="file-size"]')).toBe('1 KB')
   })
 
+  it('nimmt Thunderbirds Titelleiste darunter das Ziehen des Fensters', async () => {
+    await client.showMail('Gemischt')
+    await client.openAttachment('pane', 'Notiz.txt')
+
+    // Sonst gehen unter Windows die Klicks auf den Kopf des Overlays an das Fenster
+    expect((await client.waitForOverlay('pane')).windowDragging).toBe('no-drag')
+  })
+
   it('schliesst mit Esc, auch wenn der Fokus noch in Thunderbird liegt', async () => {
     await client.showMail('Gemischt')
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
 
     await client.pressEscapeInWindow('pane')
@@ -188,14 +215,14 @@ describe('Das Overlay', () => {
 
   it('schliesst mit Esc in der Seite und mit dem Knopf «Schliessen»', async () => {
     await client.showMail('Gemischt')
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
     await client.waitForPageText('pane', '[data-role="file-name"]')
 
     await client.pageKey('pane', 'Escape')
     await client.waitFor('Overlay zu', async () => (await client.overlayCount()) === 0)
 
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
     await client.waitForPageText('pane', '[data-role="file-name"]')
     await client.pageClick('pane', '[data-act="close"]')
@@ -206,7 +233,7 @@ describe('Das Overlay', () => {
     await client.showMail('Gemischt')
     // Ein Punkt in der Ordnerliste links, weit weg vom Fenster des Overlays
     const before = await client.pixel(12, 300)
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
     await client.waitForPageText('pane', '[data-role="file-name"]')
     await client.screenshot('overlay.png')
@@ -224,7 +251,7 @@ describe('Das Overlay', () => {
 describe('Aufräumen', () => {
   it('hinterlässt nach dem Abschalten nichts in Thunderbird und lässt alles wie vorher', async () => {
     await client.showMail('Gemischt')
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
 
     await client.setAddonEnabled(false)
@@ -239,7 +266,7 @@ describe('Aufräumen', () => {
     // Wieder eingeschaltet, hängt es auch an Mails, die schon gezeigt sind
     await client.forgetOpened()
     await client.setAddonEnabled(true)
-    await client.clickAttachment('pane', 'Notiz.txt')
+    await client.openAttachment('pane', 'Notiz.txt')
     await client.waitForOverlay('pane')
     expect(await client.opened()).toEqual([])
   })

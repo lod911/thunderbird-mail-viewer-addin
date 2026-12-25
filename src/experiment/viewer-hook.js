@@ -1,7 +1,7 @@
 // Experiment viewerHook: läuft im Innern von Thunderbird, mit vollen Rechten. Es hängt sich an
 // die Anhangleiste jeder gezeigten Mail (about:message im Mail-Tab, im Tab einer Mail und im
-// eigenen Fenster einer Mail). Ein Klick auf einen Anhang, den der Viewer zeigen kann, öffnet das
-// Overlay statt Thunderbirds «Öffnen mit». Alles andere bleibt, wie es ist.
+// eigenen Fenster einer Mail). Ein Doppelklick auf einen Anhang, den der Viewer zeigen kann, öffnet
+// das Overlay statt Thunderbirds «Öffnen mit». Alles andere bleibt, wie es ist.
 //
 // Das Overlay ist ein <browser> mit der Seite des Add-ins, das über dem ganzen Fenster liegt. Die
 // Seite malt den abgedunkelten Hintergrund und das Fenster darin selbst.
@@ -138,26 +138,24 @@
         'click',
         (event) => {
           if (event.button !== 0 || !isPlainKey(event)) return
-          if (isName(event)) {
-            // Thunderbird öffnet hier beim ersten Klick; den zweiten eines Doppelklicks schluckt es
-            if (!this.canShow(single())) return
-            if (event.detail > 1 || this.show(about, single())) {
-              event.stopPropagation()
-              event.preventDefault()
-            }
-            return
-          }
-          const attachment = itemOf(event)?.attachment
-          // Die Zeile bleibt gewählt wie bisher; dazu geht das Overlay auf
-          if (attachment && event.detail <= 1) this.show(about, attachment)
+          // Thunderbird öffnet am Namen schon beim ersten Klick. Bei einem Anhang, den der
+          // Viewer kennt, soll erst der Doppelklick etwas tun; «Öffnen» bleibt im Rechtsklick-Menü.
+          // In der Liste wählt der einfache Klick wie bisher nur aus.
+          if (!isName(event) || !this.canShow(single())) return
+          event.stopPropagation()
+          event.preventDefault()
         },
         options,
       )
       document.addEventListener(
         'dblclick',
         (event) => {
-          // Der erste Klick hat das Overlay schon geöffnet
-          if (this.canShow(itemOf(event)?.attachment)) event.stopPropagation()
+          if (event.button !== 0 || !isPlainKey(event)) return
+          const attachment = isName(event) ? single() : itemOf(event)?.attachment
+          // Zeigt der Viewer den Anhang, öffnet Thunderbird ihn nicht auch noch
+          if (!this.show(about, attachment)) return
+          event.stopPropagation()
+          event.preventDefault()
         },
         options,
       )
@@ -218,10 +216,13 @@
 
       const box = document.createElementNS(XHTML, 'div')
       box.id = OVERLAY_ID
-      box.setAttribute('style', 'position:fixed;inset:0;z-index:2147483647;display:flex;')
+      // no-drag: Unter dem Overlay liegt Thunderbirds Titelleiste, an der sich das Fenster ziehen
+      // lässt. Ohne die Angabe nimmt Windows die Klicks dort dem Overlay weg (Kopf, «Schliessen»).
+      const NO_DRAG = '-moz-window-dragging:no-drag;'
+      box.setAttribute('style', `position:fixed;inset:0;z-index:2147483647;display:flex;${NO_DRAG}`)
       // Thunderbirds Druckvorschau legt sich in einem <stack> über den <browser>
       const stack = document.createXULElement('stack')
-      stack.setAttribute('style', 'flex:1;min-width:0;min-height:0;')
+      stack.setAttribute('style', `flex:1;min-width:0;min-height:0;${NO_DRAG}`)
       const browser = document.createXULElement('browser')
       browser.setAttribute('type', 'content')
       browser.setAttribute('disableglobalhistory', 'true')
@@ -239,7 +240,7 @@
         browser.toggleAttribute('remote', true)
         browser.setAttribute('remoteType', extension.remoteType)
       }
-      browser.setAttribute('style', 'width:100%;height:100%;background:transparent;')
+      browser.setAttribute('style', `width:100%;height:100%;background:transparent;${NO_DRAG}`)
 
       const load = () => {
         const { ExtensionParent } = ChromeUtils.importESModule(

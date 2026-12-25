@@ -229,18 +229,26 @@ export class ViewerClient {
     )
   }
 
-  /** Klickt in der Leiste auf den Namen des einzigen Anhangs */
-  clickAttachmentName(place: MailPlace): Promise<void> {
+  /** Öffnet den Anhang, wie es der Doppelklick in der Liste tut */
+  openAttachment(place: MailPlace, name: string): Promise<void> {
+    return this.clickAttachment(place, name, 2)
+  }
+
+  /** Klickt in der Leiste auf den Namen des einzigen Anhangs, `count` = 2 für den Doppelklick */
+  clickAttachmentName(place: MailPlace, count = 1): Promise<void> {
     return this.chrome(
       `
-      const about = aboutMessage(arguments[0]);
+      const [place, count] = arguments;
+      const about = aboutMessage(place);
       const label = about.document.getElementById('attachmentName');
       if (label.hidden) throw new Error('Der Name steht nur bei einem einzigen Anhang in der Leiste');
-      label.dispatchEvent(new about.MouseEvent('click', {
-        bubbles: true, cancelable: true, view: about, button: 0, detail: 1,
+      const fire = (type, detail) => label.dispatchEvent(new about.MouseEvent(type, {
+        bubbles: true, cancelable: true, view: about, button: 0, detail,
       }));
+      for (let detail = 1; detail <= count; detail += 1) fire('click', detail);
+      if (count === 2) fire('dblclick', 2);
       await pause(300);`,
-      [place],
+      [place, count],
     )
   }
 
@@ -330,9 +338,11 @@ export class ViewerClient {
   // ── Das Overlay ───────────────────────────────────────────────────────────────────────────
 
   /** Wartet auf das Overlay im Fenster dieser Mail */
-  waitForOverlay(place: MailPlace): Promise<{ url: string; coversWindow: boolean }> {
+  waitForOverlay(
+    place: MailPlace,
+  ): Promise<{ url: string; coversWindow: boolean; windowDragging: string }> {
     return this.waitFor(`Overlay (${place})`, () =>
-      this.chrome<{ url: string; coversWindow: boolean } | null>(
+      this.chrome<{ url: string; coversWindow: boolean; windowDragging: string } | null>(
         `
         const box = overlay(arguments[0]);
         const url = overlayBrowser(arguments[0])?.currentURI?.spec ?? '';
@@ -341,7 +351,10 @@ export class ViewerClient {
         const rect = box.getBoundingClientRect();
         const coversWindow = Math.abs(rect.left) < 1 && Math.abs(rect.top) < 1
           && Math.abs(rect.width - win.innerWidth) < 2 && Math.abs(rect.height - win.innerHeight) < 2;
-        return { url, coversWindow };`,
+        // Einzeln gibt Thunderbird diese Angabe nicht heraus. Im Text der gelesenen Angaben steht
+        // sie nur, wenn Thunderbird sie kennt.
+        const windowDragging = /-moz-window-dragging:\\s*([\\w-]+)/.exec(box.style.cssText)?.[1] ?? '';
+        return { url, coversWindow, windowDragging };`,
         [place],
       ),
     )

@@ -1,2 +1,2 @@
-// Hintergrundskript: verbindet den Klick auf einen Anhang mit dem Overlay.
+// Hintergrundskript: verbindet den Doppelklick auf einen Anhang mit dem Overlay.
 export {}
