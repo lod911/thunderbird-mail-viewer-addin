@@ -82,6 +82,8 @@ describe('manifest.json', () => {
     expect(csp).toContain("script-src 'self'")
     expect(csp).toContain("img-src 'self' data: blob:")
     expect(csp).toContain("connect-src 'self'")
+    // Ein Rahmen in der Seite kann zu keiner Adresse im Netz wechseln
+    expect(csp).toContain("frame-src 'self'")
     expect(csp.match(/https?:|wss?:|\*/g)).toBeNull()
   })
 

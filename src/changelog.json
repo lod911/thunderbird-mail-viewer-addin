@@ -1,7 +1,14 @@
 [
   {
-    "version": "0.0.1",
+    "version": "0.1.0",
     "date": "2026-12-25",
-    "changes": ["Gerüst des Add-ins."]
+    "changes": [
+      "Erste Fassung zum Ausprobieren.",
+      "Ein Klick auf einen Anhang in der Leiste unter der Mail zeigt ihn in einem Overlay über dem Fenster: im Mail-Tab, in der Mail im eigenen Tab und im eigenen Fenster. Anhänge, die der Viewer nicht kennt, öffnen sich wie bisher.",
+      "Vorschau für PDF (mit Suchen und Drucken), Bilder, Text, Tabellen (CSV), Kontakte, Termine, Mails (.eml) und ZIP.",
+      "Kopf mit Name, Grösse, «Speichern» und «Öffnen»; bei mehreren Anhängen eine Liste zum Wechseln (Pfeiltasten). Esc, das Kreuz oder ein Klick daneben schliessen; das Fenster lässt sich am Kopf verschieben.",
+      "winmail.dat von Outlook: die Nachricht, wie der Absender sie gestaltet hat, und die Dateien darin, jede zum Ansehen und Speichern.",
+      "Im Rechtsklick-Menü eines Anhangs: «Mit Linus-Mail-Viewer anzeigen»."
+    ]
   }
 ]

@@ -17,7 +17,10 @@ function copyStaticAddonFiles(): Plugin {
   const srcRoot = src('')
   const collect = (path: string): string[] =>
     readdirSync(path, { withFileTypes: true, recursive: true })
-      .filter((entry) => entry.isFile() && !entry.name.startsWith('.'))
+      // Tests liegen neben dem Code, gehören aber nicht ins Add-in
+      .filter(
+        (entry) => entry.isFile() && !entry.name.startsWith('.') && !entry.name.includes('.test.'),
+      )
       .map((entry) => join(entry.parentPath, entry.name))
 
   return {

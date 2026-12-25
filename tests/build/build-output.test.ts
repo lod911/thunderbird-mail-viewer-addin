@@ -58,5 +58,7 @@ describe('Build-Ergebnis', () => {
   it('übernimmt keine Platzhalter- oder Testdateien', () => {
     expect(existsSync(builtFile('assets/.gitkeep'))).toBe(false)
     expect(existsSync(builtFile('manifest.test.ts'))).toBe(false)
+    expect(existsSync(builtFile('experiment/viewer-hook.test.ts'))).toBe(false)
+    expect(existsSync(builtFile('experiment/viewer-hook.js'))).toBe(true)
   })
 })

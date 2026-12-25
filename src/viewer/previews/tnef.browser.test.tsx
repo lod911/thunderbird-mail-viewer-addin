@@ -67,7 +67,7 @@ const frame = () => document.querySelector<HTMLIFrameElement>('.html-frame')
 const frameDocument = () =>
   vi.waitFor(() => {
     const loaded = frame()?.contentDocument
-    if (!loaded?.body?.textContent || loaded.readyState !== 'complete') {
+    if (!loaded?.body?.textContent || !frame()?.hasAttribute('data-loaded')) {
       throw new Error('Rahmen noch leer')
     }
     return loaded
@@ -125,6 +125,17 @@ describe('Die Nachricht aus winmail.dat', () => {
 
     expect(services.openLink).toHaveBeenCalledWith('https://beispiel.example/seite')
     expect((await frameDocument()).body.textContent).toContain('Grüsse')
+  })
+
+  it('folgt einem Link auch mit der mittleren Maustaste nicht', async () => {
+    const { services } = await openWithFiles([withMessage()])
+    const shown = await frameDocument()
+    const middle = new MouseEvent('auxclick', { button: 1, bubbles: true, cancelable: true })
+
+    shown.querySelector('#link')?.dispatchEvent(middle)
+
+    expect(middle.defaultPrevented).toBe(true)
+    expect(services.openLink).toHaveBeenCalledWith('https://beispiel.example/seite')
   })
 
   it('schliesst mit Esc auch, wenn der Fokus in der Nachricht steht', async () => {

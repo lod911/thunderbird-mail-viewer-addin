@@ -34,19 +34,27 @@ export function HtmlFrame({ document: html, title, onLink }: HtmlFrameProps) {
       )
     }
     let watched: Document | null = null
-    const attach = () => {
+    const detach = () => {
       watched?.removeEventListener('click', onClick)
+      // Die mittlere Maustaste öffnete den Link sonst in einem neuen Tab
+      watched?.removeEventListener('auxclick', onClick)
       watched?.removeEventListener('keydown', onKey)
+    }
+    const attach = () => {
+      detach()
       watched = element.contentDocument
       watched?.addEventListener('click', onClick)
+      watched?.addEventListener('auxclick', onClick)
       watched?.addEventListener('keydown', onKey)
+      // Erst jetzt ist das Dokument der Nachricht da und wird abgehört (vorher: ein leeres)
+      const isLoaded = watched?.URL === 'about:srcdoc' && watched.readyState === 'complete'
+      element.toggleAttribute('data-loaded', isLoaded)
     }
     attach()
     element.addEventListener('load', attach)
     return () => {
       element.removeEventListener('load', attach)
-      watched?.removeEventListener('click', onClick)
-      watched?.removeEventListener('keydown', onKey)
+      detach()
     }
   }, [onLink])
 
