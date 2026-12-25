@@ -1,0 +1,6 @@
+{
+  "extensionName": { "message": "Linus-Mail-Viewer" },
+  "extensionDescription": {
+    "message": "Zeigt Anhänge einer Mail mit einem Klick in einem Overlay: PDF, Bilder, Text, Tabellen, Kontakte, Mails, ZIP und den Inhalt von winmail.dat."
+  }
+}

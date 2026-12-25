@@ -1,0 +1,47 @@
+# Linus-Mail-Viewer
+
+Ein Add-in für Thunderbird, das Anhänge einer Mail mit einem Klick in einem Overlay zeigt, ohne ein anderes Programm zu öffnen: PDF, Bilder, Text, Tabellen (CSV), Kontakte, Termine, Mails (`.eml`), ZIP und den Inhalt von `winmail.dat`.
+
+Linus-Mail-Viewer ist ein Schwester-Add-in von [Linus-Mail](https://github.com/lod911/thunderbird-mail-addin) und [Linus-Kalender](https://github.com/lod911/thunderbird-calendar-addin). Die Vorschau stammt aus Linus-Mail, der Leser für `winmail.dat` aus Linus-Kalender.
+
+## Stand
+
+Erste Fassung zum Ausprobieren (0.1.0). Braucht Thunderbird 153 oder neuer; geprüft ist es mit Thunderbird 162 unter Linux.
+
+## Installieren
+
+Auf der Seite [Releases](https://github.com/lod911/thunderbird-mail-viewer-addin/releases) beim neuesten Release die `.xpi` herunterladen und in Thunderbird unter ☰ → *Add-ons und Themes* → ⚙ → *Add-on aus Datei installieren …* wählen. Danach aktualisiert sich Linus-Mail-Viewer selbst.
+
+## Entwickeln
+
+Node 24, danach `npm install`.
+
+| Befehl | Zweck |
+|---|---|
+| `npm run lint` | Biome und TypeScript |
+| `npm test` | Tests in Node |
+| `npm run test:browser` | Tests der Oberfläche in Firefox (einmalig `npx playwright install firefox`) |
+| `npm run test:tb` | Prüfungen im lokal installierten Thunderbird mit Wegwerf-Profil; anderes Thunderbird über `THUNDERBIRD_BIN` |
+| `npm run pack-xpi` | Baut und packt `artifacts/thunderbird-mail-viewer-addin-<version>.xpi` |
+
+Zum Ausprobieren: `npm run build`, dann in Thunderbird unter *Add-ons und Themes* → ⚙ → *Add-ons debuggen* → *Temporäres Add-on laden* die Datei `dist/manifest.json` wählen. Wie eine Version erscheint, steht in [docs/release.md](docs/release.md).
+
+## Grundsätze
+
+- Alles läuft lokal. Der Viewer holt nichts aus dem Netz und schickt nichts weg.
+- Ein Anhang wird nur gezeigt, nie ausgeführt: keine Skripte aus PDF, HTML oder SVG.
+- Anhänge, die der Viewer nicht kennt, verhalten sich wie bisher.
+
+## Rechte
+
+Thunderbird zeigt bei der Installation, was das Add-in darf. Jedes Recht hat einen Grund:
+
+| Recht | Wozu |
+|---|---|
+| `messagesRead` | Die Anhänge der gezeigten Mail lesen, um sie anzuzeigen. |
+
+## Lizenz
+
+GNU General Public License, Version 3 oder später. Siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Jede Kopie muss den Urhebervermerk aus `NOTICE` behalten, auch in der Oberfläche.
+
+Copyright (C) 2026 Li.O.

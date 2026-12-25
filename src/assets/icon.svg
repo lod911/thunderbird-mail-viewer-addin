@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 32 32">
+  <title>Linus-Mail-Viewer</title>
+  <rect x="1" y="1" width="30" height="30" rx="7" fill="#ffffff"/>
+  <g fill="none" stroke="#1f6feb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M22 13.500V10l-5-5H10a3 3 0 0 0-3 3v16a3 3 0 0 0 3 3h3M17 5v5h5"/>
+    <circle cx="19" cy="20.500" r="4"/>
+    <path d="M22 23.500l3.500 3.500"/>
+  </g>
+</svg>
