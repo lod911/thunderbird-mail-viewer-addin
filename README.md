@@ -39,6 +39,15 @@ Thunderbird zeigt bei der Installation, was das Add-in darf. Jedes Recht hat ein
 | Recht | Wozu |
 |---|---|
 | `messagesRead` | Die Anhänge der gezeigten Mail lesen, um sie anzuzeigen. |
+| Vollzugriff (Experiment-Code) | Den Klick auf einen Anhang abfangen und das Overlay über das Fenster legen; eine Kopie speichern, im Standardprogramm öffnen und drucken. Die Schnittstelle für Add-ins kann das nicht. Thunderbird meldet deshalb «Vollzugriff auf Thunderbird und Ihren Computer». |
+
+## Bedienung
+
+- **Klick** auf einen Anhang in der Leiste unter der Mail öffnet ihn im Overlay. **Ctrl+Klick** und **Umschalt+Klick** wählen wie bisher nur aus.
+- **Rechtsklick** zeigt Thunderbirds Menü wie bisher, dazu «Mit Linus-Mail-Viewer anzeigen».
+- **Esc**, das Kreuz oder ein Klick neben das Fenster schliessen. Das Fenster lässt sich am Kopf verschieben.
+- Hat die Mail mehrere Anhänge, stehen sie links in einer Liste; die Pfeiltasten wechseln.
+- `winmail.dat` von Outlook zeigt die Nachricht, wie der Absender sie gestaltet hat, und führt die Dateien darin eingerückt in der Liste. Die Nachricht steht in einem abgeschotteten Rahmen: ohne Skripte, ohne Bilder aus dem Netz.
 
 ## Lizenz
 
