@@ -11,6 +11,7 @@ import { ViewerClient } from './viewer-client'
 
 const ASKER = path.join(import.meta.dirname, 'frager')
 const SEARCH_ID = 'search-addin@lod911'
+const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version as string
 const FOREIGN_ID = 'fremd@beispiel.example'
 
 let thunderbird: RunningThunderbird
@@ -97,6 +98,22 @@ describe('«Anhang zeigen» auf Bitte eines anderen Linus-Add-ins', () => {
     expect(await ask(SEARCH_ID, 4)).toEqual({ handled: true })
     await client.waitForOverlay('pane')
     expect(await client.waitForPageText('pane', '[data-role="file-name"]')).toBe('Foto.png')
+  })
+
+  it('nennt sich ohne Einstellungen: So zeigen ihn die anderen in ihrem Dialog «Einstellungen»', async () => {
+    expect(await ask(SEARCH_ID, 5)).toEqual({ name: 'Linus-Mail-Viewer', sections: [] })
+  })
+
+  it('sagt, was unter «Über» zu ihm steht: Change-Log, Pakete, Vermerk und Lizenz', async () => {
+    expect(await ask(SEARCH_ID, 6)).toEqual({
+      name: 'Linus-Mail-Viewer',
+      version: VERSION,
+      newest: VERSION,
+      hasNewer: false,
+      packages: expect.arrayContaining(['pdfjs-dist', 'preact']),
+      hasNotice: true,
+      hasLicense: true,
+    })
   })
 
   it('antwortet einem fremden Add-in nicht und zeigt ihm nichts', async () => {

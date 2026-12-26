@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-26",
+    "changes": [
+      "Neu hat Linus-Mail-Viewer eine Gruppe im Dialog «Einstellungen» der anderen Linus-Add-ins (Linus-Editor ab 2.2.8, Linus-Kalender ab 1.7.0, Linus-Suche ab 0.3.0). Er hat keine Einstellungen, zeigt dort aber unter «Über» seinen Change-Log, die verwendeten Pakete, den Urhebervermerk und die Lizenz. Er antwortet dafür nur diesen drei Add-ins und braucht kein neues Recht."
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-26",
     "changes": [

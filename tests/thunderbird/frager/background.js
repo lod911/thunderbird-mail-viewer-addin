@@ -3,16 +3,37 @@
 // holt die Attrappe aus Thunderbirds Schnittstelle für Add-ins, wie Linus-Suche es tut.
 const VIEWER = 'mail-viewer-addin@lod911'
 
-/** Je Klick: Betreff der Mail und Name des Anhangs; `lost`: eine Mail, die es nicht gibt */
+/**
+ * Je Klick: Betreff der Mail und Name des Anhangs; `lost`: eine Mail, die es nicht gibt;
+ * `type`: eine der Fragen, die jedes Linus-Add-in beantwortet
+ */
 const CALLS = [
   { subject: 'Gemischt', file: 'Notiz.txt' },
   { subject: 'Gemischt', file: 'Zahlen.xlsx' },
   { subject: 'Gemischt', file: 'Notiz.txt', lost: true },
   { subject: 'Gemischt', file: 'Foto.png' },
+  { type: 'settings' },
+  { type: 'about' },
 ]
 let next = 0
 
-async function askFor({ subject, file, lost }) {
+/** Die Antwort auf «about» ist lang (Lizenz): Im Titel des Knopfs steht nur, was die Prüfung braucht */
+const brief = (about) =>
+  about && {
+    name: about.name,
+    version: about.version,
+    newest: about.changelog?.[0]?.version,
+    hasNewer: 'newer' in about,
+    packages: about.libraries?.bundled?.map((each) => each.name),
+    hasNotice: about.notice?.includes('Based on Linus-Mail-Viewer'),
+    hasLicense: about.license?.includes('GNU GENERAL PUBLIC LICENSE'),
+  }
+
+async function askFor({ subject, file, lost, type }) {
+  if (type) {
+    const reply = await messenger.runtime.sendMessage(VIEWER, { type })
+    return type === 'about' ? brief(reply) : reply
+  }
   const found = await messenger.messages.query({ subject })
   const message = found.messages.find((each) => each.subject === subject)
   if (!message) return 'Mail fehlt'

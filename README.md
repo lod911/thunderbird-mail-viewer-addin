@@ -66,7 +66,18 @@ const reply = await messenger.runtime.sendMessage('mail-viewer-addin@lod911', {
 //        { handled: false } → der Viewer zeigt diesen Anhang nicht; öffnen muss ihn, wer gefragt hat
 ```
 
-Der Viewer antwortet nur diesen drei Add-ins. Alle anderen bekommen keine Antwort. Er liest dabei nichts, was er nicht ohnehin lesen darf, und gibt ausser `handled` nichts zurück.
+Der Viewer liest dabei nichts, was er nicht ohnehin lesen darf, und gibt ausser `handled` nichts zurück.
+
+Der Viewer hat keinen eigenen Dialog «Einstellungen». In den Dialogen der anderen Linus-Add-ins hat er trotzdem eine Gruppe «Linus-Mail-Viewer» mit dem Eintrag «Über» (Change-Log, 3rd-Party Libraries, Über). Dafür beantwortet er zwei weitere Fragen:
+
+| Frage | Antwort |
+|---|---|
+| `{ type: 'settings' }` | `{ name, sections: [] }`: Er hat keine Einstellungen, nennt sich aber. |
+| `{ type: 'about' }` | `{ name, version, copyright, repository, licenseNote, notice, license, changelog, libraries }`: was unter «Über» steht |
+
+Was unter «Über» steht, trägt `src/background/about.ts` zusammen. Die Form der Antworten kommt aus dem gemeinsamen Baustein `src/linus-common`. Das ist ein Abbild; das Original liegt in [Linus-Kalender](https://github.com/lod911/thunderbird-calendar-addin/tree/main/src/linus-common) und wird mit `npm run sync-common` geholt (Linus-Kalender als Nachbarordner). Das Abbild nie von Hand ändern: `scripts/sync-common.test.ts` meldet es.
+
+Der Viewer antwortet nur diesen drei Add-ins. Alle anderen bekommen keine Antwort.
 
 ## Lizenz
 
