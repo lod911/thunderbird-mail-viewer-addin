@@ -9,6 +9,25 @@
         "async": true,
         "description": "Schliesst das Overlay, in dem die aufrufende Seite steht.",
         "parameters": []
+      },
+      {
+        "name": "showAttachment",
+        "type": "function",
+        "async": true,
+        "description": "Zeigt einen Anhang im Overlay über dem Hauptfenster: die Mail über Konto, Ordnerpfad und Message-ID, den Anhang über seinen Teil. Liefert false, wenn es die Mail nicht gibt oder der Viewer den Anhang nicht zeigt.",
+        "parameters": [
+          {
+            "name": "target",
+            "type": "object",
+            "properties": {
+              "accountId": { "type": "string" },
+              "path": { "type": "string" },
+              "headerMessageId": { "type": "string" },
+              "partName": { "type": "string" },
+              "name": { "type": "string" }
+            }
+          }
+        ]
       }
     ]
   }

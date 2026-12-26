@@ -1,0 +1,16 @@
+{
+  "manifest_version": 2,
+  "name": "Fragendes Add-in für die Prüfung",
+  "description": "Bittet Linus-Mail-Viewer, einen Anhang zu zeigen, wie es ein anderes Linus-Add-in täte.",
+  "version": "1.0.0",
+  "browser_specific_settings": {
+    "gecko": { "id": "search-addin@lod911", "strict_min_version": "153.0" }
+  },
+  "permissions": ["messagesRead", "accountsRead"],
+  "background": { "scripts": ["background.js"] },
+  "browser_action": {
+    "default_title": "Frager",
+    "default_label": "Frager",
+    "allowed_spaces": []
+  }
+}

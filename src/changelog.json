@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-26",
+    "changes": [
+      "Neu können Linus-Suche, Linus-Mail und Linus-Kalender den Viewer bitten, einen Anhang zu zeigen, auch wenn die Mail gerade nicht offen ist. So öffnet der Doppelklick auf einen Anhang in der Vorschau von Linus-Suche dasselbe Overlay. Der Viewer antwortet nur diesen drei Add-ins und braucht dafür kein neues Recht."
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-26",
     "changes": [

@@ -25,6 +25,23 @@
   const VIEWABLE_TYPE =
     /^(image\/(png|jpeg|gif|webp|bmp|avif|svg\+xml|x-icon|vnd\.microsoft\.icon)|application\/(pdf|zip|x-zip-compressed)|text\/(plain|csv|tab-separated-values|calendar|x-vcard|vcard)|message\/rfc822)$/
 
+  /**
+   * Der Ordner zu Konto und Pfad, wie Thunderbird sie Add-ins nennt. Ohne Thunderbirds eigene
+   * Ordner-Verwaltung für Add-ins: Die gibt es nur mit dem Recht, die Konten zu lesen.
+   */
+  function findFolder(accountId, path) {
+    const { MailServices } = ChromeUtils.importESModule('resource:///modules/MailServices.sys.mjs')
+    const server = MailServices.accounts.getAccount(accountId)?.incomingServer
+    const root = server?.rootFolder
+    if (!root) return null
+    const pathOf = (folder) => {
+      const rest = folder.URI.slice(root.URI.length)
+      // IMAP nennt die Namen roh, alles andere mit Prozent-Schreibweise
+      return server.type === 'imap' ? rest : rest.split('/').map(decodeURIComponent).join('/')
+    }
+    return root.descendants.find((folder) => pathOf(folder) === path) ?? null
+  }
+
   /** Kann der Viewer eine Datei mit diesem Namen und Inhaltstyp zeigen? */
   function isViewable(name, type) {
     const extension = /\.([a-z\d-]{1,12})$/i.exec(String(name))?.[1]?.toLowerCase()
@@ -288,6 +305,29 @@
       if (!extension.remote) load()
     }
 
+    /**
+     * Zeigt einen Anhang, den ein anderes Linus-Add-in nennt: die Mail über Ordner und Message-ID,
+     * den Anhang über seinen Teil. false, wenn es die Mail nicht gibt oder der Viewer den Anhang
+     * nicht zeigt; dann öffnet ihn, wer gefragt hat.
+     */
+    showNamed({ accountId, path, headerMessageId, partName, name }) {
+      if (!this.isRunning || !isViewable(name, '')) return false
+      try {
+        const header = findFolder(accountId, path)?.msgDatabase?.getMsgHdrForMessageID(
+          headerMessageId,
+        )
+        const window = Services.wm.getMostRecentWindow('mail:3pane')
+        const message = header && this.extension.messageManager.convert(header)
+        if (!message?.id || !window) return false
+        const query = `message=${message.id}&part=${encodeURIComponent(partName)}`
+        this.openOverlay(window, `${PAGE}?${query}`)
+        return true
+      } catch (error) {
+        console.error('[Linus-Mail-Viewer] Anhang nicht gezeigt', error)
+        return false
+      }
+    }
+
     /** Schliesst das Overlay, in dem die aufrufende Seite steht */
     closeOverlayOf(browser) {
       const box = browser?.closest?.(`#${OVERLAY_ID}`)
@@ -316,6 +356,8 @@
           close: async () => {
             hook?.closeOverlayOf(context.xulBrowser)
           },
+          /** Zeigt den genannten Anhang im Overlay über dem Hauptfenster */
+          showAttachment: async (target) => hook?.showNamed(target) ?? false,
         },
       }
     }

@@ -50,6 +50,24 @@ Thunderbird zeigt bei der Installation, was das Add-in darf. Jedes Recht hat ein
 - Hat die Mail mehrere Anhänge, stehen sie links in einer Liste; die Pfeiltasten wechseln.
 - `winmail.dat` von Outlook zeigt die Nachricht, wie der Absender sie gestaltet hat, und führt die Dateien darin eingerückt in der Liste. Die Nachricht steht in einem abgeschotteten Rahmen: ohne Skripte, ohne Bilder aus dem Netz.
 
+## Für andere Linus-Add-ins
+
+Linus-Mail, Linus-Kalender und Linus-Suche können den Viewer bitten, einen Anhang zu zeigen, auch wenn die Mail gerade nicht offen ist:
+
+```js
+const reply = await messenger.runtime.sendMessage('mail-viewer-addin@lod911', {
+  type: 'showAttachment',
+  folderId: 'account1://Posteingang', // Kennung des Ordners, wie Thunderbird sie Add-ins nennt
+  headerMessageId: 'abc@beispiel.example', // Message-ID der Mail, ohne spitze Klammern
+  partName: '1.2', // Teil des Anhangs
+  name: 'Offerte.pdf', // Dateiname; daran erkennt der Viewer, ob er den Anhang zeigt
+})
+// reply: { handled: true }  → das Overlay ist offen
+//        { handled: false } → der Viewer zeigt diesen Anhang nicht; öffnen muss ihn, wer gefragt hat
+```
+
+Der Viewer antwortet nur diesen drei Add-ins. Alle anderen bekommen keine Antwort. Er liest dabei nichts, was er nicht ohnehin lesen darf, und gibt ausser `handled` nichts zurück.
+
 ## Lizenz
 
 GNU General Public License, Version 3 oder später. Siehe [LICENSE](LICENSE) und [NOTICE](NOTICE). Jede Kopie muss den Urhebervermerk aus `NOTICE` behalten, auch in der Oberfläche.
