@@ -108,6 +108,8 @@ export default defineConfig({
       input: {
         background: src('background/main.ts'),
         viewer: src('viewer/viewer.html'),
+        // Der Tab, den der Schraubenschlüssel der Add-on-Verwaltung öffnet: nur die Einstellungen
+        settings: src('settings/settings.html'),
       },
       output: {
         entryFileNames: '[name].js',

@@ -11,6 +11,13 @@
         "parameters": []
       },
       {
+        "name": "hideAddressBar",
+        "type": "function",
+        "async": true,
+        "description": "Blendet die Zeile mit der Adresse über dem eigenen Tab aus (Tab «Einstellungen»).",
+        "parameters": []
+      },
+      {
         "name": "showAttachment",
         "type": "function",
         "async": true,

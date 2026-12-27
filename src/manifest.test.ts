@@ -77,14 +77,21 @@ describe('manifest.json', () => {
     })
   })
 
-  it('lädt in Add-in-Seiten keine Bilder oder Skripte von aussen (offline)', () => {
+  it('lädt in Add-in-Seiten keine Bilder oder Skripte von aussen; ins Netz geht nur die Frage nach den eigenen Versionen', () => {
     const csp = (manifest.content_security_policy as { extension_pages: string }).extension_pages
     expect(csp).toContain("script-src 'self'")
     expect(csp).toContain("img-src 'self' data: blob:")
-    expect(csp).toContain("connect-src 'self'")
+    // Der veröffentlichte Change-Log für «Über», siehe background/published-changelog.test.ts
+    expect(csp).toContain(
+      "connect-src 'self' https://api.github.com/repos/lod911/thunderbird-mail-viewer-addin/;",
+    )
     // Ein Rahmen in der Seite kann zu keiner Adresse im Netz wechseln
     expect(csp).toContain("frame-src 'self'")
-    expect(csp.match(/https?:|wss?:|\*/g)).toBeNull()
+    expect(csp.match(/https?:|wss?:|\*/g)).toEqual(['https:'])
+  })
+
+  it('öffnet über den Schraubenschlüssel der Add-on-Verwaltung einen eigenen Tab mit den Einstellungen', () => {
+    expect(manifest.options_ui).toEqual({ page: 'settings/settings.html', open_in_tab: true })
   })
 
   it('findet jeden __MSG_…__-Schlüssel in _locales/de', () => {

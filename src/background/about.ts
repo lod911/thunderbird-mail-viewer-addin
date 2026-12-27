@@ -1,12 +1,13 @@
 // Was Linus-Mail-Viewer unter «Über» von sich sagt. Einen eigenen Dialog «Einstellungen» hat er
 // nicht: Die anderen Linus-Add-ins zeigen die Angaben in ihrem, in der Gruppe
 // «Linus-Mail-Viewer». Die eine Stelle, die Change-Log, Pakete, Vermerk und Lizenz zusammenträgt.
-// Ob es Neueres gibt, fragt der Viewer nicht: Er geht nicht ins Netz, die Updates holt Thunderbird.
+// Ob es Neueres gibt, liest der Viewer aus den veröffentlichten Versionen seines Repositories
+// (published-changelog.ts).
 import libraries from 'virtual:libraries'
 import license from '../../LICENSE?raw'
 import notice from '../../NOTICE?raw'
 import installed from '../changelog.json'
-import { buildAbout, type LinusAbout } from '../linus-common/about'
+import { buildAbout, type LinusAbout, publishedWithin } from '../linus-common/about'
 
 export const REPOSITORY = 'https://github.com/lod911/thunderbird-mail-viewer-addin'
 
@@ -18,8 +19,13 @@ const LIBRARY_NOTE =
 /**
  * @param name So heisst das Add-in in Thunderbird
  * @param version Die installierte Version laut Manifest
+ * @param loadPublished Die veröffentlichten Versionen, aus dem Netz
  */
-export function describeAbout(name: string, version: string): LinusAbout {
+export async function describeAbout(
+  name: string,
+  version: string,
+  loadPublished: () => Promise<unknown>,
+): Promise<LinusAbout> {
   return buildAbout({
     name,
     version,
@@ -28,6 +34,7 @@ export function describeAbout(name: string, version: string): LinusAbout {
     notice,
     license,
     installed,
+    published: await publishedWithin(loadPublished),
     libraries,
     libraryNote: LIBRARY_NOTE,
   })

@@ -23,7 +23,8 @@ const brief = (about) =>
     name: about.name,
     version: about.version,
     newest: about.changelog?.[0]?.version,
-    hasNewer: 'newer' in about,
+    // Eine Liste, oder null, wenn GitHub nicht erreichbar ist: Der Viewer sieht selbst nach
+    checksNewer: about.newer === null || Array.isArray(about.newer),
     packages: about.libraries?.bundled?.map((each) => each.name),
     hasNotice: about.notice?.includes('Based on Linus-Mail-Viewer'),
     hasLicense: about.license?.includes('GNU GENERAL PUBLIC LICENSE'),

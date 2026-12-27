@@ -109,7 +109,7 @@ describe('«Anhang zeigen» auf Bitte eines anderen Linus-Add-ins', () => {
       name: 'Linus-Mail-Viewer',
       version: VERSION,
       newest: VERSION,
-      hasNewer: false,
+      checksNewer: true,
       packages: expect.arrayContaining(['pdfjs-dist', 'preact']),
       hasNotice: true,
       hasLicense: true,

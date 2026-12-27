@@ -3,6 +3,7 @@
 // und die Angaben für die Gruppe «Linus-Mail-Viewer» in seinem Dialog «Einstellungen».
 import { parseShowAttachment, type ShowAttachment } from '../core/show-attachment'
 import { describeAbout } from './about'
+import { loadPublishedChangelog } from './published-changelog'
 import { answerSibling, type Self } from './siblings'
 
 interface Messenger {
@@ -23,7 +24,8 @@ const messenger = (globalThis as unknown as { messenger: Messenger }).messenger
 const name = (): string => messenger.i18n.getMessage('extensionName')
 const self: Self = {
   name,
-  about: async () => describeAbout(name(), messenger.runtime.getManifest().version),
+  about: () =>
+    describeAbout(name(), messenger.runtime.getManifest().version, loadPublishedChangelog),
 }
 
 messenger.runtime.onMessageExternal.addListener((message, sender) => {

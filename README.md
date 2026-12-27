@@ -28,7 +28,7 @@ Zum Ausprobieren: `npm run build`, dann in Thunderbird unter *Add-ons und Themes
 
 ## Grundsätze
 
-- Alles läuft lokal. Der Viewer holt nichts aus dem Netz und schickt nichts weg.
+- Anhänge werden auf deinem Gerät gelesen und gezeigt; ihr Inhalt geht nirgendwohin. Welche Verbindungen es trotzdem gibt, steht vollständig unter [Verbindungen ins Internet](#verbindungen-ins-internet).
 - Ein Anhang wird nur gezeigt, nie ausgeführt: keine Skripte aus PDF, HTML oder SVG.
 - Anhänge, die der Viewer nicht kennt, verhalten sich wie bisher.
 
@@ -40,6 +40,19 @@ Thunderbird zeigt bei der Installation, was das Add-in darf. Jedes Recht hat ein
 |---|---|
 | `messagesRead` | Die Anhänge der gezeigten Mail lesen, um sie anzuzeigen. |
 | Vollzugriff (Experiment-Code) | Den Doppelklick auf einen Anhang abfangen und das Overlay über das Fenster legen; eine Kopie speichern, im Standardprogramm öffnen und drucken. Die Schnittstelle für Add-ins kann das nicht. Thunderbird meldet deshalb «Vollzugriff auf Thunderbird und Ihren Computer». |
+
+## Verbindungen ins Internet
+
+Keine Statistik, keine Werbung, kein eigener Server. Das sind alle Verbindungen, die Linus-Mail-Viewer auslöst:
+
+| Ziel | Wann | Was hinausgeht |
+|---|---|---|
+| Dein Mailserver | Wenn du einen Anhang öffnest, den Thunderbird noch nicht heruntergeladen hat. Das Laden erledigt Thunderbird. | Nur die Anfrage nach dieser Mail |
+| `github.com` (Updates) | Thunderbird sucht regelmässig nach einer neuen Version und lädt sie herunter. Abschalten: *Add-ons und Themes* → Linus-Mail-Viewer → *Automatische Updates* → *Aus*. | Nur der Abruf von `updates.json` und der `.xpi` |
+| `api.github.com` (Change-Log) | Wenn du oder ein anderes Linus-Add-in «Über» von Linus-Mail-Viewer öffnet. | Nur der Abruf der Liste der Versionen, ohne Cookies |
+| Eine Webadresse, die du anklickst | Bei jedem Klick auf einen Link, etwa in einem PDF, öffnet sie sich in deinem Browser. | Was dein Browser sendet |
+
+GitHub sieht bei jedem Abruf wie jede Website deine IP-Adresse und die Kennung von Thunderbird. Angaben aus deinen Mails gehen nicht dorthin.
 
 ## Bedienung
 
@@ -68,7 +81,7 @@ const reply = await messenger.runtime.sendMessage('mail-viewer-addin@lod911', {
 
 Der Viewer liest dabei nichts, was er nicht ohnehin lesen darf, und gibt ausser `handled` nichts zurück.
 
-Der Viewer hat keinen eigenen Dialog «Einstellungen». In den Dialogen der anderen Linus-Add-ins hat er trotzdem eine Gruppe «Linus-Mail-Viewer» mit dem Eintrag «Über» (Change-Log, 3rd-Party Libraries, Über). Dafür beantwortet er zwei weitere Fragen:
+Der Viewer hat keinen eigenen Dialog «Einstellungen». In den Dialogen der anderen Linus-Add-ins hat er trotzdem eine Gruppe «Linus-Mail-Viewer» mit dem Eintrag «Über» (Über, Change-Log, 3rd-Party Libraries). Der Schraubenschlüssel in Thunderbirds Add-on-Verwaltung öffnet den gemeinsamen Dialog in einem eigenen Tab, die Gruppe des Viewers zuoberst. Dafür beantwortet er zwei weitere Fragen:
 
 | Frage | Antwort |
 |---|---|

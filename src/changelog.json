@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-27",
+    "changes": [
+      "Neu öffnet der Schraubenschlüssel in der Add-on-Verwaltung die Einstellungen aller Linus-Add-ins in einem eigenen Tab.",
+      "Geändert: «Über» steht zuerst. Unter «Change-Log» steht neu, ob es eine neuere Version gibt (gelesen bei GitHub).",
+      "Das README erklärt jede Berechtigung und nennt jede Verbindung ins Internet."
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-26",
     "changes": [

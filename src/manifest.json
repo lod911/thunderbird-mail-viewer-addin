@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extensionName__",
   "description": "__MSG_extensionDescription__",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "default_locale": "de",
   "author": "Li.O.",
   "homepage_url": "https://github.com/lod911/thunderbird-mail-viewer-addin",
@@ -20,6 +20,10 @@
   "background": {
     "scripts": ["background.js"],
     "type": "module"
+  },
+  "options_ui": {
+    "page": "settings/settings.html",
+    "open_in_tab": true
   },
   "permissions": ["messagesRead"],
   "experiment_apis": {
@@ -42,6 +46,6 @@
     }
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'"
+    "extension_pages": "script-src 'self'; object-src 'none'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com/repos/lod911/thunderbird-mail-viewer-addin/; frame-src 'self'"
   }
 }

@@ -358,6 +358,14 @@
           },
           /** Zeigt den genannten Anhang im Overlay über dem Hauptfenster */
           showAttachment: async (target) => hook?.showNamed(target) ?? false,
+          // Die Zeile mit der Adresse `moz-extension://…` über dem Tab «Einstellungen»:
+          // Thunderbirds eigener Schalter am Tab, andere Tabs bleiben unberührt
+          async hideAddressBar() {
+            const root = context.xulBrowser?.closest('.contentTabInstance')
+            if (!root?.querySelector('.contentTabToolbox')) return false
+            root.setAttribute('tabtoolbar', 'false')
+            return true
+          },
         },
       }
     }

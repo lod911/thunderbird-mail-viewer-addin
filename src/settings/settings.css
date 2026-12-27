@@ -1,0 +1,7 @@
+/* Die Seite zeigt nur den Dialog «Einstellungen»; seine Regeln bringt der gemeinsame Baustein mit
+   (src/linus-common/settings-dialog.css). Die Farben sind die des Systems, hell wie dunkel. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
