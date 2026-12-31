@@ -6,7 +6,7 @@ Linus-Mail-Viewer ist ein Schwester-Add-in von [Linus-Mail](https://github.com/l
 
 ## Stand
 
-Erste Fassung zum Ausprobieren (0.1.0). Braucht Thunderbird 153 oder neuer; geprüft ist es mit Thunderbird 162 unter Linux.
+Fassung zum Ausprobieren. Braucht Thunderbird 153 oder neuer; geprüft ist es mit Thunderbird 162 unter Linux.
 
 ## Installieren
 
@@ -81,7 +81,7 @@ const reply = await messenger.runtime.sendMessage('mail-viewer-addin@lod911', {
 
 Der Viewer liest dabei nichts, was er nicht ohnehin lesen darf, und gibt ausser `handled` nichts zurück.
 
-Der Viewer hat keinen eigenen Dialog «Einstellungen». In den Dialogen der anderen Linus-Add-ins hat er trotzdem eine Gruppe «Linus-Mail-Viewer» mit dem Eintrag «Über» (Über, Change-Log, 3rd-Party Libraries). Der Schraubenschlüssel in Thunderbirds Add-on-Verwaltung öffnet den gemeinsamen Dialog in einem eigenen Tab, die Gruppe des Viewers zuoberst. Dafür beantwortet er zwei weitere Fragen:
+Der Viewer hat keinen eigenen Dialog «Einstellungen». In den Dialogen der anderen Linus-Add-ins hat er trotzdem eine Gruppe «Linus-Mail-Viewer» mit dem Eintrag «Über» (Über, Change-Log, 3rd-Party Libraries). Der Schraubenschlüssel in Thunderbirds Add-on-Verwaltung öffnet den gemeinsamen Dialog in einem eigenen Tab, die Gruppe des Viewers zuoberst; dort lassen sich auch die Quick Actions von Linus-Mail bearbeiten. Dafür beantwortet er zwei weitere Fragen:
 
 | Frage | Antwort |
 |---|---|

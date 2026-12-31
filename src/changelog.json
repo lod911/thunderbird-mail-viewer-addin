@@ -1,5 +1,13 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-31",
+    "changes": [
+      "In den Einstellungen, die der Schraubenschlüssel in der Add-on-Verwaltung öffnet, lassen sich auch die Quick Actions von Linus-Mail (ab 2.3.0) anlegen, bearbeiten und löschen.",
+      "Geändert: In den Einstellungen heisst die Gruppe «Linus-Editor» jetzt «Linus-Mail»."
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-27",
     "changes": [

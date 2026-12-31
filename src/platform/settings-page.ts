@@ -1,6 +1,6 @@
 // Was die Seite «Einstellungen» von Thunderbird braucht: die Fragen an die anderen Linus-Add-ins
-// (deren Einstellungen, «Über» und die Quick Actions von Linus-Mail) und das Schliessen ihres Tabs. Gespeichert wird hier nichts:
-// Der Viewer hat keine Einstellungen, die der anderen liegen bei ihnen.
+// (deren Einstellungen, «Über» und die Quick Actions von Linus-Mail) und das Schliessen ihres Tabs.
+// Gespeichert wird hier nichts: Der Viewer hat keine Einstellungen, die der anderen liegen bei ihnen.
 import { type AboutRequest, parseSiblingAbout } from '../linus-common/about'
 import { addonOf, LINUS_MAIL_ID, LINUS_VIEWER_ID } from '../linus-common/addons'
 import {
