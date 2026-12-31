@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LINUS_CALENDAR_ID, LINUS_VIEWER_ID } from '../linus-common/addons'
+import { LINUS_CALENDAR_ID, LINUS_MAIL_ID, LINUS_VIEWER_ID } from '../linus-common/addons'
 import { closeTab, hideAddressBar, siblingAccess } from './settings-page'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -73,6 +73,21 @@ describe('Die Seite «Einstellungen» fragt die anderen Linus-Add-ins', () => {
     expect(sendMessage).toHaveBeenCalledExactlyOnceWith(LINUS_CALENDAR_ID, { type: 'about' })
   })
 
+  it('Linus-Mail nach den Quick Actions, und gibt eine Änderung dorthin', async () => {
+    const state = { accounts: [], actions: [] }
+    const { sendMessage } = stubMessenger(async (_id, message) =>
+      (message as { type: string }).type === 'quickActions' ? state : { state, problem: 'gone' },
+    )
+    const { quickActions } = siblingAccess()
+    const change = { kind: 'remove', id: 'a-1' } as const
+    expect(await quickActions?.load()).toEqual(state)
+    expect(await quickActions?.change(change)).toEqual({ state, problem: 'gone' })
+    expect(sendMessage.mock.calls).toEqual([
+      [LINUS_MAIL_ID, { type: 'quickActions' }],
+      [LINUS_MAIL_ID, { type: 'changeQuickActions', change }],
+    ])
+  })
+
   it('fragt weder Fremde noch sich selbst', async () => {
     const { sendMessage } = stubMessenger(async () => ({ name: 'Fremd', sections: SECTIONS }))
     const access = siblingAccess()
@@ -89,6 +104,7 @@ describe('Die Seite «Einstellungen» fragt die anderen Linus-Add-ins', () => {
     })
     expect(await siblingAccess().settings(LINUS_CALENDAR_ID)).toBeNull()
     expect(await siblingAccess().about?.(LINUS_CALENDAR_ID)).toBeNull()
+    expect(await siblingAccess().quickActions?.load()).toBeNull()
     stubMessenger(async () => 'Unsinn')
     expect(await siblingAccess().settings(LINUS_CALENDAR_ID)).toBeNull()
   })

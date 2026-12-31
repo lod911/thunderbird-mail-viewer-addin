@@ -2,12 +2,15 @@
 // Dialog «Einstellungen» zeigt (`options_ui`). Der Test nimmt denselben Weg wie die
 // Add-on-Verwaltung: die Seite aus den Angaben des Add-ons, als Tab des Hauptfensters.
 import fs from 'node:fs'
+import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { type RunningThunderbird, startThunderbird } from './thunderbird'
 import { ViewerClient } from './viewer-client'
 
 const VIEWER_ID = 'mail-viewer-addin@lod911'
 const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version as string
+const MAIL_DIST = process.env.LINUS_MAIL_DIST ?? ''
+const hasLinusMail = MAIL_DIST !== '' && fs.existsSync(path.join(MAIL_DIST, 'manifest.json'))
 
 let thunderbird: RunningThunderbird
 let client: ViewerClient
@@ -53,6 +56,22 @@ const click = (selector: string) =>
      return Boolean(found);`,
   )
 
+async function openSettings(): Promise<void> {
+  await client.chrome(
+    `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
+     const addon = await AddonManager.getAddonByID(arguments[0]);
+     const { extension } = WebExtensionPolicy.getByID(arguments[0]);
+     mainWindow().switchToTabHavingURI(addon.optionsURL, true, {
+       triggeringPrincipal: extension.principal,
+     });`,
+    [VIEWER_ID],
+  )
+  await client.waitFor('Tab «Einstellungen»', isSettingsTab)
+  await client.waitFor('Dialog', async () =>
+    (await texts('.lsd.page .setd h2')).includes('Einstellungen'),
+  )
+}
+
 beforeAll(async () => {
   thunderbird = await startThunderbird()
   client = new ViewerClient(thunderbird)
@@ -75,19 +94,7 @@ describe('Tab «Einstellungen» über den Schraubenschlüssel', () => {
   })
 
   it('öffnet nur den Dialog, mit Linus-Mail-Viewer und seinem «Über»', async () => {
-    await client.chrome(
-      `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
-       const addon = await AddonManager.getAddonByID(arguments[0]);
-       const { extension } = WebExtensionPolicy.getByID(arguments[0]);
-       mainWindow().switchToTabHavingURI(addon.optionsURL, true, {
-         triggeringPrincipal: extension.principal,
-       });`,
-      [VIEWER_ID],
-    )
-    await client.waitFor('Tab «Einstellungen»', isSettingsTab)
-    await client.waitFor('Dialog', async () =>
-      (await texts('.lsd.page .setd h2')).includes('Einstellungen'),
-    )
+    await openSettings()
 
     expect(await texts('.setd .setn .grp')).toEqual(['Linus-Mail-Viewer'])
     expect(await texts('.setd .setn [role="tab"]')).toEqual(['Über'])
@@ -128,5 +135,29 @@ describe('Tab «Einstellungen» über den Schraubenschlüssel', () => {
   it('schliesst den Tab mit «Schliessen»', async () => {
     await click('.setd .shead .ib')
     await client.waitFor('Tab zu', async () => !(await isSettingsTab()))
+  })
+})
+
+// Läuft nur, wenn LINUS_MAIL_DIST auf einen Build von Linus-Mail zeigt (dessen Ordner `dist`)
+describe.skipIf(!hasLinusMail)('Mit Linus-Mail daneben', () => {
+  it('stehen dessen Quick Actions neben «Linus-Editor», je Konto eine Liste', async () => {
+    await client.chrome(
+      `const { AddonManager } = ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');
+       const dir = Cc['@mozilla.org/file/local;1'].createInstance(Ci.nsIFile);
+       dir.initWithPath(arguments[0]);
+       await AddonManager.installTemporaryAddon(dir);`,
+      [MAIL_DIST],
+    )
+    await openSettings()
+    await client.waitFor('Gruppe von Linus-Mail', async () =>
+      (await texts('.setd .setn .grp')).includes('Linus-Mail'),
+    )
+    expect(await texts('.setd .setn .subgrp')).toEqual(['Linus-Editor'])
+    await click('#settings-tab-editor-quick-actions')
+    const lists = await client.waitFor('Listen der Konten', async () => {
+      const found = await texts('.qas .qacc .none')
+      return found.length > 0 ? found : null
+    })
+    expect(new Set(lists)).toEqual(new Set(['Noch keine Quick Action']))
   })
 })
