@@ -77,6 +77,10 @@
 
   const isPlainKey = (event) => !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey
 
+  /** Strg+F und Strg+K, auch mit Umschalt: Damit suchen Thunderbird und Linus-Suche */
+  const isSearchKey = (event) =>
+    (event.ctrlKey || event.metaKey) && !event.altKey && /^[fk]$/i.test(event.key)
+
   class Hook {
     constructor(extension) {
       this.extension = extension
@@ -275,8 +279,24 @@
         browser.addEventListener('XULFrameLoaderCreated', loadSoon, { once: true })
       }
 
-      // Esc schliesst auch, solange der Fokus noch in Thunderbird liegt
+      // Kommt die Taste bei der Seite des Viewers an? Dann entscheidet sie selbst
+      const isPageReady = () =>
+        browser.currentURI?.schemeIs('moz-extension') && !browser.webProgress?.isLoadingDocument
       const onKey = (event) => {
+        // Die Suche von Thunderbird und anderer Add-ins geht nicht hinter dem Overlay auf.
+        // Abfangen kann das nur dieses Fenster: Strg+Umschalt+F löst Thunderbird aus, ohne die
+        // Seite zu fragen. Strg+F allein gehört der Seite, für die Suche im PDF.
+        const isForPage =
+          event.key.toLowerCase() === 'f' &&
+          !event.shiftKey &&
+          event.target === browser &&
+          isPageReady()
+        if (isSearchKey(event) && !isForPage) {
+          event.stopPropagation()
+          event.preventDefault()
+          return
+        }
+        // Esc schliesst auch, solange der Fokus noch in Thunderbird liegt
         if (event.key !== 'Escape') return
         event.stopPropagation()
         event.preventDefault()

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks'
+import { isFindKey } from '../find-key'
 
 interface HtmlFrameProps {
   /** Das ganze Dokument, schon entschärft (`safeDocument`) */
@@ -27,6 +28,7 @@ export function HtmlFrame({ document: html, title, onLink }: HtmlFrameProps) {
       if (/^https?:\/\//i.test(href)) onLink(href)
     }
     const onKey = (event: KeyboardEvent) => {
+      if (isFindKey(event)) event.preventDefault()
       if (event.key !== 'Escape') return
       // Tasten im Rahmen erreichen das Overlay sonst nicht
       document.dispatchEvent(

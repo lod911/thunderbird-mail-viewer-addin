@@ -21,7 +21,7 @@ type State =
 const INCORRECT_PASSWORD = 2
 
 /** Eigener PDF-Betrachter (S8.3): lesen, suchen, kopieren, drehen, drucken. */
-export default function PdfPreview({ file, app }: PreviewProps) {
+export default function PdfPreview({ file, app, findRequests }: PreviewProps) {
   const [password, setPassword] = useState<string>()
   const [state, setState] = useState<State>({ kind: 'loading' })
 
@@ -68,7 +68,9 @@ export default function PdfPreview({ file, app }: PreviewProps) {
     case 'password':
       return <PasswordForm isWrong={state.isWrong} onSubmit={setPassword} />
     case 'ready':
-      return <PdfView app={app} doc={state.doc} firstSize={state.size} />
+      return (
+        <PdfView app={app} doc={state.doc} firstSize={state.size} findRequests={findRequests} />
+      )
   }
 }
 
@@ -106,9 +108,10 @@ interface PdfViewProps {
   app: PreviewProps['app']
   doc: PDFDocumentProxy
   firstSize: Size
+  findRequests: number
 }
 
-function PdfView({ app, doc, firstSize }: PdfViewProps) {
+function PdfView({ app, doc, firstSize, findRequests }: PdfViewProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const [box, setBox] = useState<Size | null>(null)
@@ -223,6 +226,10 @@ function PdfView({ app, doc, firstSize }: PdfViewProps) {
     // Das Feld ist beim ersten Mal noch nicht da
     setTimeout(() => searchInput.current?.select())
   }
+  // Strg+F kommt vom ganzen Overlay, nicht nur aus dem PDF
+  useEffect(() => {
+    if (findRequests > 0) openSearch()
+  }, [findRequests])
   const closeSearch = () => {
     setSearching(false)
     scroller.current?.focus()
@@ -258,7 +265,6 @@ function PdfView({ app, doc, firstSize }: PdfViewProps) {
     const { key } = event
     if (key === 'Escape' && isSearching) closeSearch()
     else if (!event.ctrlKey || event.altKey) return
-    else if (key === 'f') openSearch()
     else if (key === '+' || key === '=') step(1)
     else if (key === '-') step(-1)
     else if (key === '0') setZoom('width')

@@ -147,6 +147,21 @@ describe('Die Nachricht aus winmail.dat', () => {
     expect(services.close).toHaveBeenCalledTimes(1)
   })
 
+  it('lässt Ctrl+F aus der Nachricht nicht zu Thunderbird durch', async () => {
+    await openWithFiles([withMessage()])
+    const shown = await frameDocument()
+    const event = new KeyboardEvent('keydown', {
+      key: 'f',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+
+    shown.body.dispatchEvent(event)
+
+    expect(event.defaultPrevented).toBe(true)
+  })
+
   it('setzt formatierten Text ohne HTML in einfaches HTML um und sagt es', async () => {
     const rtf = '{\\rtf1\\ansi\\pard Guten {\\b Tag}\\par{\\pntext 1.\\tab}Erstens\\par}'
     await openWithFiles([tnef(winmail({ rtf }))])

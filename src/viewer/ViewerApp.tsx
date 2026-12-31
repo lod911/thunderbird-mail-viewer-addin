@@ -6,6 +6,7 @@ import { About } from './About'
 import type { App } from './app'
 import { useDraggable } from './drag-dialog'
 import { type Entry, mailEntries } from './entries'
+import { isFindKey } from './find-key'
 import { Icon } from './Icon'
 import { loadViewer, type Viewer } from './previews/viewers'
 
@@ -37,6 +38,7 @@ export function ViewerApp({ services, part, version }: ViewerAppProps) {
   const [hasFailed, setFailed] = useState(false)
   const [message, setMessage] = useState<Message | null>(null)
   const [isAboutOpen, setAboutOpen] = useState(false)
+  const [findRequests, setFindRequests] = useState(0)
   const dialog = useRef<HTMLElement>(null)
   const backdrop = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLElement>(null)
@@ -67,6 +69,11 @@ export function ViewerApp({ services, part, version }: ViewerAppProps) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (isFindKey(event)) {
+        event.preventDefault()
+        setFindRequests((count) => count + 1)
+        return
+      }
       if (event.key !== 'Escape' || event.defaultPrevented) return
       event.preventDefault()
       services.close()
@@ -89,6 +96,9 @@ export function ViewerApp({ services, part, version }: ViewerAppProps) {
     const timer = setTimeout(() => setMessage(null), MESSAGE_MS)
     return () => clearTimeout(timer)
   }, [message])
+
+  // Ein Strg+F gilt nur dem Anhang, der dabei zu sehen war
+  useEffect(() => setFindRequests(0), [currentKey, isAboutOpen])
 
   const current = entries?.find(({ key }) => key === currentKey) ?? entries?.[0] ?? null
   const hasList = (entries?.length ?? 0) > 1
@@ -247,7 +257,12 @@ export function ViewerApp({ services, part, version }: ViewerAppProps) {
           ) : isBlocked ? (
             <Note text="Das ist ein Programm oder Skript. Zur Sicherheit zeigt und öffnet der Viewer es nicht." />
           ) : (
-            <AttachmentPreview key={current.key} app={app} entry={current} />
+            <AttachmentPreview
+              key={current.key}
+              app={app}
+              entry={current}
+              findRequests={findRequests}
+            />
           )}
         </div>
       </section>
@@ -276,7 +291,15 @@ const NOTES = {
 }
 
 /** Holt Inhalt und Betrachter und zeigt die Datei. */
-function AttachmentPreview({ app, entry }: { app: App; entry: Entry }) {
+function AttachmentPreview({
+  app,
+  entry,
+  findRequests,
+}: {
+  app: App
+  entry: Entry
+  findRequests: number
+}) {
   const [loaded, setLoaded] = useState<Loaded>({ state: 'loading' })
 
   useEffect(() => {
@@ -308,7 +331,7 @@ function AttachmentPreview({ app, entry }: { app: App; entry: Entry }) {
   if (loaded.state !== 'ready') return <Note text={NOTES[loaded.state]} />
   return (
     <div class="preview-body">
-      <loaded.Viewer app={app} file={loaded.file} name={entry.name} />
+      <loaded.Viewer app={app} file={loaded.file} name={entry.name} findRequests={findRequests} />
     </div>
   )
 }

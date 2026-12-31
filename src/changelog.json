@@ -1,10 +1,11 @@
 [
   {
-    "version": "0.7.1",
+    "version": "0.7.2",
     "date": "2026-12-31",
     "changes": [
       "Quick Actions von Linus-Mail lassen sich in den Einstellungen kopieren, auch in ein anderes Konto. Name und Farbe sind übernommen; gibt es den Zielordner auch dort, ist er schon gewählt.",
-      "Behoben: Der Dialog einer Quick Action lässt sich am Titel verschieben."
+      "Behoben: Der Dialog einer Quick Action lässt sich am Titel verschieben.",
+      "Behoben: Strg+F öffnet im PDF sofort die Suchleiste, auch ohne Klick ins PDF. Hinter dem Viewer geht dabei keine Suche mehr auf (mit Linus-Suche ab 0.6.2)."
     ]
   },
   {

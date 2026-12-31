@@ -6,6 +6,8 @@ export interface PreviewProps {
   app: App
   file: File
   name: string
+  /** Wie oft Strg+F gedrückt wurde, seit dieser Anhang gewählt ist; auch, während er noch lädt */
+  findRequests: number
 }
 
 export type Viewer = ComponentType<PreviewProps>

@@ -5,6 +5,7 @@ import protectedPdf from '../../../../tests/fixtures/pdf/geschuetzt.pdf?url'
 import specialPdf from '../../../../tests/fixtures/pdf/jpx-und-symbole.pdf?url'
 import { makePdf } from '../../../../tests/support/pdf'
 import {
+  attachmentEntry,
   closeApp,
   messageText,
   nextFrame,
@@ -210,6 +211,86 @@ describe('Suchen', () => {
     await userEvent.keyboard('{Escape}')
     await nextFrame()
     expect(services.close).toHaveBeenCalledOnce()
+  })
+
+  const pressFind = () => {
+    const event = new KeyboardEvent('keydown', {
+      key: 'f',
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    })
+    ;(document.activeElement ?? document.body).dispatchEvent(event)
+    return event
+  }
+  const waitForSearchFocus = () =>
+    vi.waitFor(() => expect(document.activeElement).toBe(find('.pdf-search input')))
+
+  it('öffnet die Suchleiste mit Ctrl+F, ohne dass man ins PDF klickt', async () => {
+    await openThreePages()
+    expect(document.activeElement?.closest('.pdf')).toBeNull()
+
+    expect(pressFind().defaultPrevented).toBe(true)
+
+    await waitForSearchFocus()
+  })
+
+  it('öffnet die Suchleiste nach einem Klick auf einen Knopf im Kopf des Fensters', async () => {
+    await openThreePages()
+    find('[data-act="save"]').focus()
+
+    pressFind()
+
+    await waitForSearchFocus()
+  })
+
+  it('merkt sich Ctrl+F, während das PDF noch lädt', async () => {
+    const file = pdfFile(THREE_PAGES)
+    const content = await file.arrayBuffer()
+    const reading = Promise.withResolvers<ArrayBuffer>()
+    file.arrayBuffer = () => reading.promise
+    await openPdf(file)
+
+    pressFind()
+    expect(pane().querySelector('.pdf')).toBeNull()
+    reading.resolve(content)
+
+    await canvasOf(1)
+    await waitForSearchFocus()
+  })
+
+  it('trägt Ctrl+F aus einer anderen Vorschau nicht ins PDF', async () => {
+    await openWithFiles([
+      new File(['Ein Zettel'], 'zettel.txt', { type: 'text/plain' }),
+      pdfFile(THREE_PAGES),
+    ])
+    pressFind()
+
+    attachmentEntry('plan.pdf').click()
+
+    await canvasOf(1)
+    await nextFrame()
+    expect(pane().querySelector('.pdf-search')).toBeNull()
+  })
+
+  it('öffnet die Suchleiste nach dem Blick auf «Über» nicht von selbst wieder', async () => {
+    await openThreePages()
+    pressFind()
+    await waitForSearchFocus()
+
+    find('[data-act="about"]').click()
+    await vi.waitFor(() => expect(pane().querySelector('.pdf')).toBeNull())
+    find('[data-act="about"]').click()
+
+    await canvasOf(1)
+    await nextFrame()
+    expect(pane().querySelector('.pdf-search')).toBeNull()
+  })
+
+  it('lässt Ctrl+F bei einer Textdatei nicht zu Thunderbird durch', async () => {
+    await openWithFiles([new File(['Ein Zettel'], 'zettel.txt', { type: 'text/plain' })])
+
+    expect(pressFind().defaultPrevented).toBe(true)
   })
 })
 
